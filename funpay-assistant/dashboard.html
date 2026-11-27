@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>FunPay Assistant</title>
+    <meta name="theme-color" content="#f5f6f7" />
+    <script src="vendor/browser-polyfill.js"></script>
+    <script src="themes.js"></script>
+    <script src="theme-bootstrap.js"></script>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="mark">F</span>
+        <div><b>FunPay Assistant</b><small>Seller workspace</small></div>
+      </div>
+      <nav>
+        <button class="nav active" data-tab="overview">Обзор</button
+        ><button class="nav" data-tab="orders">Продажи</button
+        ><button class="nav" data-tab="stock">Склад</button
+        ><button class="nav" data-tab="templates">Шаблоны лотов</button
+        ><button class="nav" data-tab="catalog">Каталог и автозаполнение</button
+        ><button class="nav" data-tab="automation">Автоматизация</button
+        ><button class="nav" data-tab="settings">Настройки</button>
+      </nav>
+      <div class="sidebottom" id="browserLabel">v2.5.0 · локальная панель</div>
+    </aside>
+    <main class="main">
+      <div class="top">
+        <div>
+          <p class="eyebrow">SELLER WORKSPACE</p>
+          <h1 id="pageTitle">Обзор</h1>
+        </div>
+        <div class="topactions">
+          <span class="workspace-pill"
+            ><i class="workspace-dot"></i> Локальная панель</span
+          ><button id="openFunPay">Открыть FunPay</button
+          ><button id="export">Экспорт данных</button
+          ><button id="importBtn">Импорт CSV</button
+          ><input id="csvFile" type="file" accept=".csv" hidden />
+        </div>
+      </div>
+      <section id="overview" class="tab show">
+        <div class="metricgrid">
+          <article class="metric">
+            <small>Общая выручка</small><strong id="totalRevenue">0 ₽</strong
+            ><span>По добавленным продажам</span>
+          </article>
+          <article class="metric">
+            <small>Количество продаж</small><strong id="totalOrders">0</strong
+            ><span>Записей в журнале</span>
+          </article>
+          <article class="metric">
+            <small>Средний чек</small><strong id="average">0 ₽</strong
+            ><span>Средняя сумма продажи</span>
+          </article>
+          <article class="metric">
+            <small>Позиций на складе</small><strong id="stockCount">0</strong
+            ><span>Доступно к выдаче</span>
+          </article>
+        </div>
+        <section class="panel">
+          <div class="panelhead">
+            <div>
+              <h2>Выручка</h2>
+              <p>Динамика по дням на основе журнала продаж</p>
+            </div>
+            <select id="period">
+              <option value="7">7 дней</option>
+              <option value="30">30 дней</option>
+              <option value="90">90 дней</option>
+            </select>
+          </div>
+          <div class="chartwrap"><canvas id="chart" height="220"></canvas></div>
+        </section>
+        <div class="twocol">
+          <section class="panel">
+            <div class="panelhead">
+              <div>
+                <h2>Последние продажи</h2>
+                <p>Недавно добавленные записи</p>
+              </div>
+              <button data-go="orders">Все продажи</button>
+            </div>
+            <div id="recent"></div>
+          </section>
+          <section class="panel">
+            <div class="panelhead">
+              <div>
+                <h2>Состояние</h2>
+                <p>Ваши инструменты</p>
+              </div>
+            </div>
+            <div class="statusrow">
+              <span>Локальная аналитика</span><i class="dot"></i>
+            </div>
+            <div class="statusrow">
+              <span>Склад товаров</span><i class="dot"></i>
+            </div>
+            <div class="statusrow">
+              <span>Напоминания о поднятии</span><i class="dot"></i>
+            </div>
+            <p class="hint">
+              Расширение не отправляет скрытые запросы и не обходит ограничения
+              FunPay.
+            </p>
+          </section>
+        </div>
+      </section>
+      <section id="orders" class="tab">
+        <section class="panel">
+          <div class="panelhead">
+            <div>
+              <h2>Журнал продаж</h2>
+              <p>Добавляйте оплаченные заказы для расчёта выручки.</p>
+            </div>
+            <button class="primary" id="newOrder">+ Добавить продажу</button>
+          </div>
+          <div id="ordersTable"></div>
+        </section>
+      </section>
+      <section id="stock" class="tab">
+        <section class="panel">
+          <div class="panelhead">
+            <div>
+              <h2>Склад цифровых товаров</h2>
+              <p>
+                Хранение кодов и текстов локально в браузере. Не добавляйте
+                пароли или личные данные.
+              </p>
+            </div>
+            <button class="primary" id="newStock">+ Добавить позицию</button>
+          </div>
+          <div id="stockTable"></div>
+        </section>
+      </section>
+      <section id="templates" class="tab">
+        <section class="panel">
+          <div class="panelhead">
+            <div>
+              <h2>Шаблоны лотов</h2>
+              <p>
+                Создавайте заготовки и вставляйте их в форму FunPay вручную.
+              </p>
+            </div>
+            <button class="primary" id="newTemplate">+ Новый шаблон</button>
+          </div>
+          <div id="templateList"></div>
+        </section>
+      </section>
+
+      <section id="catalog" class="tab">
+        <section class="panel">
+          <div class="panelhead">
+            <div>
+              <h2>Каталог заготовок</h2>
+              <p>
+                Оригинальные шаблоны цифровых текстовых гайдов. Добавьте ссылку
+                на собственный материал, настройте условия и подготовьте лот.
+              </p>
+            </div>
+            <span class="pill">10 шаблонов</span>
+          </div>
+          <div class="buildergrid">
+            <div>
+              <label class="fieldlabel" for="catalogCategory">Категория</label>
+              <select id="catalogCategory">
+                <option value="all">Все категории</option>
+                <option value="dota">Dota 2 · Гайды</option>
+                <option value="roblox">Roblox · Гайды</option>
+                <option value="minecraft">Minecraft · Гайды</option>
+                <option value="cs2">Counter-Strike 2 · Гайды</option>
+                <option value="valorant">Valorant · Гайды</option>
+              </select>
+              <label class="fieldlabel" for="catalogTemplate"
+                >Шаблон товара</label
+              >
+              <select id="catalogTemplate"></select>
+              <label class="fieldlabel" for="draftPrice">Цена, ₽</label
+              ><input
+                id="draftPrice"
+                type="number"
+                min="1"
+                step="1"
+                value="500"
+              />
+              <label class="fieldlabel" for="draftDuration"
+                >Длительность / объём</label
+              ><input id="draftDuration" value="60 минут" />
+              <label class="fieldlabel" for="draftLevel"
+                >Уровень покупателя</label
+              ><select id="draftLevel">
+                <option>Начинающий</option>
+                <option>Средний</option>
+                <option>Продвинутый</option>
+                <option>Любой уровень</option>
+              </select>
+              <label class="fieldlabel" for="draftNotes"
+                >Дополнительные условия</label
+              ><textarea
+                id="draftNotes"
+                rows="3"
+                placeholder="Например: версия гайда, язык, объём..."
+              ></textarea>
+              <label class="fieldlabel" for="draftTelegraphUrl"
+                >Ссылка на ваш Telegraph-гайд</label
+              ><input
+                id="draftTelegraphUrl"
+                type="url"
+                placeholder="https://telegra.ph/ваш-материал"
+              />
+              <div class="dialogactions">
+                <button id="saveDeliveryRule">
+                  Сохранить ссылку для автовыдачи
+                </button>
+              </div>
+              <div class="dialogactions">
+                <button class="primary" id="generateDraft">
+                  Сформировать лот</button
+                ><button id="fillFunpay">
+                  Заполнить открытую форму FunPay
+                </button>
+              </div>
+              <p class="hint">
+                Расширение заполнит найденные поля, но не нажмёт «Опубликовать».
+                Проверьте категорию, цену, описание и условия вручную.
+              </p>
+            </div>
+            <div class="draftpreview">
+              <div class="panelhead">
+                <div>
+                  <h3>Предпросмотр</h3>
+                  <p>Текст будет сформирован из выбранного шаблона.</p>
+                </div>
+              </div>
+              <label class="fieldlabel" for="draftTitle">Название</label
+              ><input id="draftTitle" maxlength="120" />
+              <label class="fieldlabel" for="draftDescription">Описание</label
+              ><textarea id="draftDescription" rows="13"></textarea>
+              <label class="fieldlabel" for="draftEnglish"
+                >Описание на английском</label
+              ><textarea id="draftEnglish" rows="7"></textarea>
+              <div id="draftNotice" class="hint">
+                Выберите шаблон и нажмите «Сформировать лот».
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>Правила каталога</h2>
+          <p class="sub">
+            Заготовки не копируют чужие объявления и не содержат выдуманных
+            гарантий. Выставляйте только услуги, которые действительно можете
+            выполнить. Не используйте автовыдачу для услуг, где требуется
+            обучение или общение.
+          </p>
+          <p class="hint">
+            Категорию и обязательные поля FunPay выбирайте на самой площадке.
+            Автопубликация отключена, чтобы не создавать дубли и неверные
+            предложения. Ссылки для автовыдачи должны вести на ваши собственные
+            или лицензированные материалы.
+          </p>
+        </section>
+      </section>
+
+      <section id="automation" class="tab">
+        <section class="panel">
+          <h2>Автоответчик заказов</h2>
+          <p class="sub">
+            Работает только в открытой вкладке FunPay и отправляет сообщения
+            через видимую форму чата.
+          </p>
+          <div class="settingrow">
+            <div>
+              <b>Включить автоматизацию</b>
+              <p>Главный переключатель всех автоответов.</p>
+            </div>
+            <label class="switch"
+              ><input type="checkbox" id="automationEnabled" /><span></span
+            ></label>
+          </div>
+          <div class="settingrow">
+            <div>
+              <b>Приветствие после оплаты</b>
+              <p>Одно сообщение на каждый обнаруженный оплаченный заказ.</p>
+            </div>
+            <label class="switch"
+              ><input type="checkbox" id="autoWelcome" /><span></span
+            ></label>
+          </div>
+          <label class="fieldlabel" for="welcomeText">Текст приветствия</label
+          ><textarea id="welcomeText" rows="4"></textarea>
+          <p class="hint">
+            Переменная: {orderId}. Сообщение отправляется после обнаружения
+            системного события об оплате в открытом чате.
+          </p>
+          <div class="divider"></div>
+          <div class="settingrow">
+            <div>
+              <b>Ответы на «ты тут?», «ау», «есть?»</b>
+              <p>
+                Один ответ на чат с паузой 10 минут между повторными
+                срабатываниями.
+              </p>
+            </div>
+            <label class="switch"
+              ><input type="checkbox" id="presenceReplies" /><span></span
+            ></label>
+          </div>
+          <label class="fieldlabel" for="presenceReplyText"
+            >Текст автоответа</label
+          ><textarea id="presenceReplyText" rows="3"></textarea>
+          <div class="divider"></div>
+          <div class="settingrow">
+            <div>
+              <b>Автовыдача ссылки на гайд</b>
+              <p>
+                Отправляет вашу ссылку только при точном совпадении названия
+                товара с открытым заказом.
+              </p>
+            </div>
+            <label class="switch"
+              ><input type="checkbox" id="autoGuideDelivery" /><span></span
+            ></label>
+          </div>
+          <div class="divider"></div>
+          <div class="settingrow">
+            <div>
+              <b>Ответ на команду !статус</b>
+              <p>Отвечает на !статус или !статус #номер в текущем чате.</p>
+            </div>
+            <label class="switch"
+              ><input type="checkbox" id="commandReplies" /><span></span
+            ></label>
+          </div>
+          <p class="hint">
+            Ответ строится только по статусу, который удалось прочитать с
+            открытой страницы FunPay. Если статус не найден, расширение честно
+            сообщает об этом.
+          </p>
+        </section>
+        <section class="panel">
+          <h2>Напоминания о поднятии</h2>
+          <p class="sub">
+            Напоминает проверить лоты. Нажатие кнопок FunPay остаётся ручным.
+          </p>
+          <div class="settingrow">
+            <div>
+              <b>Уведомления</b>
+              <p>Напоминания по списку лотов ниже.</p>
+            </div>
+            <label class="switch"
+              ><input type="checkbox" id="notify" /><span></span
+            ></label>
+          </div>
+          <div class="settingrow">
+            <div>
+              <b>Интервал</b>
+              <p>Период между напоминаниями.</p>
+            </div>
+            <select id="bumpInterval">
+              <option value="180">3 часа</option>
+              <option value="360">6 часов</option>
+              <option value="720">12 часов</option>
+              <option value="1440">24 часа</option>
+            </select>
+          </div>
+          <div class="divider"></div>
+          <div class="inlineform">
+            <input
+              id="bumpName"
+              placeholder="Название или ссылка на лот"
+            /><button class="primary" id="addBump">Добавить</button>
+          </div>
+          <div id="bumpList"></div>
+        </section>
+        <section class="panel">
+          <div class="panelhead">
+            <div>
+              <h2>Журнал событий FunPay</h2>
+              <p>
+                События, которые расширение обнаружило на открытых страницах.
+              </p>
+            </div>
+            <button id="clearEvents">Очистить журнал</button>
+          </div>
+          <div id="eventList"></div>
+        </section>
+      </section>
+      <section id="settings" class="tab">
+        <section class="panel">
+          <h2>Внешний вид</h2>
+          <p class="sub">
+            Тема панели и оформление FunPay настраиваются независимо и
+            сохраняются в браузере.
+          </p>
+          <div class="settingrow">
+            <div>
+              <b>Тема панели</b>
+              <p>Системная тема следует настройкам устройства.</p>
+            </div>
+            <select id="dashboardTheme" aria-label="Тема панели">
+              <option value="light">Светлая</option>
+              <option value="dark">Тёмная</option>
+              <option value="ocean">Океан</option>
+              <option value="amoled">AMOLED</option>
+              <option value="system">Системная</option>
+            </select>
+          </div>
+          <div class="settingrow">
+            <div>
+              <b>Тема FunPay</b>
+              <p>
+                Светлая — стандартное оформление площадки без вмешательства.
+              </p>
+            </div>
+            <select id="funpayTheme" aria-label="Тема FunPay">
+              <option value="dark">Тёмная</option>
+              <option value="light">Светлая / стандарт</option>
+              <option value="ocean">Океан</option>
+              <option value="amoled">AMOLED</option>
+              <option value="system">Системная</option>
+            </select>
+          </div>
+          <p class="hint">
+            Тема FunPay обновляется на всех открытых вкладках автоматически.
+          </p>
+        </section>
+        <section class="panel">
+          <h2>Данные и конфиденциальность</h2>
+          <p class="sub">
+            Все записи хранятся локально через storage.local на этом устройстве.
+          </p>
+          <button id="export2">Скачать резервную копию JSON</button>
+          <button class="danger" id="clear">Удалить все данные</button>
+        </section>
+      </section>
+    </main>
+    <div id="modal" class="modal hidden">
+      <div class="dialog">
+        <div class="panelhead">
+          <h2 id="modalTitle">Добавить</h2>
+          <button id="closeModal">✕</button>
+        </div>
+        <div id="modalBody"></div>
+        <div class="dialogactions">
+          <button id="cancel">Отмена</button
+          ><button class="primary" id="save">Сохранить</button>
+        </div>
+      </div>
+    </div>
+    <div id="toast" class="toast"></div>
+    <script src="dashboard.js"></script>
+  </body>
+</html>

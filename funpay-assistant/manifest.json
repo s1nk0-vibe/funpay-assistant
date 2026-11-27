@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "FunPay Assistant",
+  "short_name": "FunPay Assistant",
+  "version": "2.5.0",
+  "description": "Панель продавца FunPay с аналитикой, автоматизацией и темами оформления для Chrome и Firefox.",
+  "permissions": ["storage", "alarms", "notifications", "tabs"],
+  "host_permissions": ["https://funpay.com/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Открыть FunPay Assistant",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_page": "dashboard.html",
+  "content_scripts": [
+    {
+      "matches": ["https://funpay.com/*"],
+      "js": ["vendor/browser-polyfill.js", "themes.js", "theme-content.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://funpay.com/*"],
+      "js": ["vendor/browser-polyfill.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

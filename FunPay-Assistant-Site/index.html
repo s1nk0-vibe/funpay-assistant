@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101215" />
+    <meta
+      name="description"
+      content="FunPay Assistant — локальная панель продавца с журналом продаж, складом и темами оформления."
+    />
+    <title>FunPay Assistant</title>
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">F</div>
+          <div>
+            <strong>FunPay Assistant</strong><small>Seller workspace</small>
+          </div>
+        </div>
+        <div class="nav-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+        <nav class="nav" aria-label="Разделы панели">
+          <button class="active" data-page="overview">
+            <span class="nav-icon" aria-hidden="true">◫</span>Обзор
+          </button>
+          <button data-page="orders">
+            <span class="nav-icon" aria-hidden="true">▤</span>Продажи
+          </button>
+          <button data-page="stock">
+            <span class="nav-icon" aria-hidden="true">▣</span>Склад
+          </button>
+          <button data-page="automation">
+            <span class="nav-icon" aria-hidden="true">⌘</span>Автоматизация
+          </button>
+          <button data-page="settings">
+            <span class="nav-icon" aria-hidden="true">⚙</span>Настройки
+          </button>
+        </nav>
+        <div class="side-bottom">
+          Локальный режим · API не подключён
+          <div class="user">
+            <div class="avatar" aria-hidden="true">F</div>
+            <div>
+              <b style="color: var(--text)">Продавец</b><br /><span
+                >FunPay Assistant</span
+              >
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="top">
+          <div>
+            <p class="kicker">SELLER WORKSPACE</p>
+            <h1 id="pageTitle">Обзор</h1>
+          </div>
+          <div class="top-right">
+            <span class="connection"
+              ><i class="pulse" aria-hidden="true"></i>Локальный режим · без
+              API</span
+            >
+            <label class="theme-control"
+              >Тема
+              <select
+                class="theme-select"
+                data-theme-picker
+                aria-label="Тема сайта"
+              >
+                <option value="system">Системная</option>
+                <option value="light">Светлая</option>
+                <option value="dark">Тёмная</option>
+                <option value="ocean">Океан</option>
+                <option value="amoled">AMOLED</option>
+              </select>
+            </label>
+            <button class="btn" id="exportData">Экспорт данных</button>
+          </div>
+        </header>
+
+        <section class="page active" id="overview">
+          <div class="metrics">
+            <article class="metric">
+              <label>Выручка</label><strong id="revenue">0 ₽</strong
+              ><small>По сохранённым продажам</small>
+            </article>
+            <article class="metric">
+              <label>Заказы</label><strong id="orderCount">0</strong
+              ><small>Записи в журнале</small>
+            </article>
+            <article class="metric">
+              <label>Средний чек</label><strong id="average">0 ₽</strong
+              ><small>Средняя сумма заказа</small>
+            </article>
+            <article class="metric">
+              <label>На складе</label><strong id="stockCount">0</strong
+              ><small>Единиц товара</small>
+            </article>
+          </div>
+          <div class="grid2">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Динамика выручки</h2>
+                  <p>Последние 7 дней</p>
+                </div>
+                <span class="pill">₽ RUB</span>
+              </div>
+              <canvas
+                class="chart"
+                id="chart"
+                aria-label="График выручки за последние 7 дней"
+              ></canvas>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Последние продажи</h2>
+                  <p>Ваш журнал заказов</p>
+                </div>
+                <button class="btn ghost" data-jump="orders">
+                  Все продажи →
+                </button>
+              </div>
+              <div id="recent" class="rows">
+                <div class="empty">Пока нет продаж</div>
+              </div>
+            </section>
+          </div>
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Состояние системы</h2>
+                <p>Статус подключения и локальных модулей</p>
+              </div>
+            </div>
+            <div class="rows">
+              <div class="row">
+                <span>Локальное хранилище</span><b class="green">Активно</b>
+              </div>
+              <div class="row">
+                <span>Связь с FunPay API</span
+                ><b class="muted">Не подключена</b>
+              </div>
+              <div class="row">
+                <span>Синхронизация расширения</span
+                ><b class="muted">Не подключена</b>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section class="page" id="orders">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Продажи</h2>
+                <p>
+                  Локальный журнал заказов. Данные не отправляются на сервер.
+                </p>
+              </div>
+              <button class="btn primary" id="addOrder">
+                + Добавить заказ
+              </button>
+            </div>
+            <div class="table-wrap" id="ordersTable"></div>
+          </section>
+        </section>
+
+        <section class="page" id="stock">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Склад цифровых товаров</h2>
+                <p>
+                  Локальные записи. Не сохраняйте пароли или данные доступа.
+                </p>
+              </div>
+              <button class="btn primary" id="addStock">
+                + Добавить позицию
+              </button>
+            </div>
+            <div class="table-wrap" id="stockTable"></div>
+          </section>
+        </section>
+
+        <section class="page" id="automation">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Автоматизация</h2>
+                <p>Черновик настроек для будущей интеграции с расширением.</p>
+              </div>
+              <span class="pill">Локальные настройки</span>
+            </div>
+            <div class="switch-row">
+              <div>
+                <b>Автоответчик «ты тут?»</b
+                ><small>Настройка сохраняется только на этом сайте.</small>
+              </div>
+              <input class="switch" type="checkbox" id="presence" />
+            </div>
+            <div class="switch-row">
+              <div>
+                <b>Приветствие после заказа</b
+                ><small
+                  >Отправлять приветствие после подтверждённой оплаты.</small
+                >
+              </div>
+              <input class="switch" type="checkbox" id="welcome" />
+            </div>
+            <div class="switch-row">
+              <div>
+                <b>Автовыдача текстовых гайдов</b
+                ><small
+                  >Только собственные или лицензированные материалы.</small
+                >
+              </div>
+              <input class="switch" type="checkbox" id="delivery" />
+            </div>
+            <div class="field spaced">
+              <label for="replyText">Текст автоответа</label
+              ><textarea id="replyText">
+Я — бот-автоответчик. Продавец скоро придёт, обычно в течение 15–30 минут.</textarea
+              >
+            </div>
+            <button class="btn primary spaced" id="saveAutomation">
+              Сохранить настройки
+            </button>
+          </section>
+          <div class="notice">
+            Сайт работает отдельно от расширения. Эти переключатели не управляют
+            FunPay: GitHub Pages не имеет доступа к вашей сессии FunPay или к
+            локальному хранилищу расширения.
+          </div>
+        </section>
+
+        <section class="page" id="settings">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Настройки интерфейса</h2>
+                <p>Выберите оформление сайта.</p>
+              </div>
+            </div>
+            <div class="switch-row">
+              <div>
+                <b>Тема сайта</b
+                ><small
+                  >Системная тема следует настройкам устройства. Выбор
+                  сохраняется в этом браузере.</small
+                >
+              </div>
+              <select
+                class="theme-select"
+                data-theme-picker
+                aria-label="Тема сайта в настройках"
+              >
+                <option value="system">Системная</option>
+                <option value="light">Светлая</option>
+                <option value="dark">Тёмная</option>
+                <option value="ocean">Океан</option>
+                <option value="amoled">AMOLED</option>
+              </select>
+            </div>
+            <div class="switch-row">
+              <div>
+                <b>Экспорт данных</b
+                ><small>Скачать локальные записи в формате JSON.</small>
+              </div>
+              <button class="btn" id="exportData2">Экспортировать</button>
+            </div>
+            <div class="switch-row">
+              <div>
+                <b>Очистить локальные данные</b
+                ><small
+                  >Удалить заказы, склад и настройки автоматизации этого
+                  сайта.</small
+                >
+              </div>
+              <button class="btn danger" id="clearData">Очистить</button>
+            </div>
+          </section>
+          <div class="notice">
+            Все данные хранятся только в localStorage этого браузера. Тема
+            расширения и тема сайта настраиваются отдельно. Данные не
+            синхронизируются между устройствами автоматически.
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div
+      class="modal"
+      id="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalTitle"
+    >
+      <div class="dialog">
+        <h3 id="modalTitle">Добавить</h3>
+        <div id="modalFields"></div>
+        <div class="dialog-actions">
+          <button class="btn" id="cancelModal">Отмена</button
+          ><button class="btn primary" id="confirmModal">Сохранить</button>
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

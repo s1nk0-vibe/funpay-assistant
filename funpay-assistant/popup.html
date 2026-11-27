@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f5f6f7" />
+    <script src="vendor/browser-polyfill.js"></script>
+    <script src="themes.js"></script>
+    <script src="theme-bootstrap.js"></script>
+    <link rel="stylesheet" href="style.css" />
+    <title>FunPay Assistant</title>
+  </head>
+  <body class="popup">
+    <header>
+      <div class="brand">
+        <span class="mark">F</span>
+        <div><b>FunPay Assistant</b><small>Панель продавца</small></div>
+      </div>
+      <button id="open">Открыть панель ↗</button>
+    </header>
+    <main>
+      <section class="stats">
+        <article>
+          <small>Выручка</small><strong id="revenue">0 ₽</strong>
+        </article>
+        <article><small>Заказы</small><strong id="count">0</strong></article>
+      </section>
+      <section class="card">
+        <h3>Быстрое добавление продажи</h3>
+        <div class="fields">
+          <input
+            id="amount"
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="Сумма, ₽"
+          /><input id="note" placeholder="Название / комментарий" />
+        </div>
+        <button class="primary" id="add">Добавить продажу</button>
+      </section>
+      <section class="card">
+        <h3>Быстрые действия</h3>
+        <button class="wide" id="dashboard">Аналитика и склад</button
+        ><button class="wide" id="funpay">Открыть FunPay</button>
+      </section>
+      <p class="muted">Данные хранятся локально в браузере.</p>
+      <p id="connection" class="muted">Проверка настроек…</p>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>
